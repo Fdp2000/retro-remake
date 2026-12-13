@@ -243,8 +243,23 @@ func _ensure_bucket_muffle_bus() -> StringName:
 func _clear_voice_nodes() -> void:
 	for sid in _voice_nodes.keys():
 		var entry: Dictionary = _voice_nodes[sid]
+		var speaker: Node = entry.get("speaker") as Node
 		var player: AudioStreamPlayer = entry.get("player") as AudioStreamPlayer
+		if speaker != null and is_instance_valid(speaker):
+			speaker.set_physics_process(false)
+			speaker.set_process(false)
+			speaker.set("audiostreamplaybackopus", null)
+			speaker.set("audiostreamopus", null)
+			speaker.set("audioplayeropus", null)
+			if speaker.get_parent() != null:
+				speaker.get_parent().remove_child(speaker)
+			speaker.queue_free()
 		if player != null and is_instance_valid(player):
+			player.volume_db = -80.0
+			player.stop()
+			player.stream = null
+			if player.get_parent() != null:
+				player.get_parent().remove_child(player)
 			player.queue_free()
 	_voice_nodes.clear()
 

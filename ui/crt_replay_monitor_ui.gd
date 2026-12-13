@@ -493,9 +493,11 @@ func _process(delta: float) -> void:
 		var rig: Dictionary = _rival_rigs[rival_id]
 		var accum: float = float(rig.get("capture_accum", 0.0)) + delta
 		if accum >= step_sec:
-			accum = fmod(accum, step_sec)
-			if not bool(rig.get("pending_readback", false)):
+			if capture_ids.is_empty() and not bool(rig.get("pending_readback", false)):
+				accum = fmod(accum, step_sec)
 				capture_ids.append(rival_id)
+			else:
+				accum = minf(accum, step_sec)
 		rig["capture_accum"] = accum
 
 	if not capture_ids.is_empty():
@@ -786,7 +788,8 @@ func _on_voip_packet_captured(sender_peer_id: int, packet: PackedByteArray) -> v
 	var t: float = _now_sec()
 	var is_header: bool = packet.size() > 3 and packet[0] == 123 and packet[-1] == 125
 	if is_header:
-		var parsed: Variant = JSON.parse_string(packet.get_string_from_ascii())
+		var packet_ascii: String = packet.get_string_from_ascii()
+		var parsed: Variant = JSON.parse_string(packet_ascii) if packet_ascii.contains("talkingtime") else null
 		if parsed is Dictionary and (parsed as Dictionary).has("talkingtimestart"):
 			_latest_voip_headers[sender_peer_id] = packet.duplicate()
 

@@ -141,8 +141,8 @@ func _setup_twovoip_mic() -> void:
 	_denoise_btn.button_pressed = denoise_enabled
 
 	_mic.call("initvoipmic", _mic_on_btn, null, _ptt_btn, _vox_btn, _denoise_btn, null)
-	# 48 kHz mono, 20 ms frames, 36 kbps voice-optimized Opus (~90 bytes/packet) for crisp speech
-	_mic.call("setopusvalues", 48000, 20, 1, 36000, 7, true)
+	# 48 kHz mono, 20 ms frames, 24 kbps voice-optimized Opus (~60 bytes/packet)
+	_mic.call("setopusvalues", 48000, 20, 1, 24000, 5, true)
 	_mic.call("set_voxthreshhold", vad_threshold)
 
 	_mic.connect("transmitaudiojsonpacket", _on_mic_json_packet)

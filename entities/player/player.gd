@@ -222,7 +222,11 @@ var ko_remaining_seconds: float = 0.0
 var is_clock_eliminated: bool = false
 var _spectate_target: Node = null
 var _locomotion_sync_accum: float = 0.0
+var _locomotion_idle_heartbeat: float = 0.0
 var _locomotion_sync_seq: int = 0
+var _last_sent_sync_pos: Vector3 = Vector3.INF
+var _last_sent_sync_yaw: float = INF
+var _last_sent_sync_pitch: float = INF
 var _last_remote_locomotion_seq: int = -1
 var _remote_horiz_speed: float = 0.0
 var _ko_wakeup_retry_accum: float = 0.0
@@ -5079,9 +5083,22 @@ func _tick_unreliable_locomotion_sync(delta: float) -> void:
 	if not is_inside_tree() or not is_multiplayer_authority() or not _is_peer_connected():
 		return
 	_locomotion_sync_accum += delta
+	_locomotion_idle_heartbeat += delta
 	if _locomotion_sync_accum < LOCOMOTION_SYNC_INTERVAL:
 		return
 	_locomotion_sync_accum = 0.0
+	var moved: bool = (
+		_last_sent_sync_pos == Vector3.INF
+		or position.distance_squared_to(_last_sent_sync_pos) > 0.0001
+		or absf(rotation.y - _last_sent_sync_yaw) > 0.002
+		or absf(head_pitch - _last_sent_sync_pitch) > 0.002
+	)
+	if not moved and _locomotion_idle_heartbeat < 0.5:
+		return
+	_locomotion_idle_heartbeat = 0.0
+	_last_sent_sync_pos = position
+	_last_sent_sync_yaw = rotation.y
+	_last_sent_sync_pitch = head_pitch
 	_locomotion_sync_seq += 1
 	_rpc_sync_locomotion.rpc(_locomotion_sync_seq, position, rotation.y, head_pitch)
 

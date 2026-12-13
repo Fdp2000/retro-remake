@@ -158,6 +158,10 @@ func tv_incomingaudiopacket(packet):
 			while outoforderchunkqueue[0] != null and opusframecount + opusframequeuecount >= Npacketinitialbatching:
 				if opusframesize > audiostreamplaybackopus.available_space_frames():
 					print("!!! segment space filled up")
+					outoforderchunkqueue.pop_front()
+					outoforderchunkqueue.push_back(null)
+					opusframecount += 1
+					opusframequeuecount -= 1
 					break
 				audiostreamplaybackopus.push_opus_packet(outoforderchunkqueue.pop_front(), lenchunkprefix, 0)
 				outoforderchunkqueue.push_back(null)
